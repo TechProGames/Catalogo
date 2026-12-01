@@ -1,6 +1,6 @@
 # Catálogo online (GitHub Pages)
 
-Arquivos: `index.html` (catálogo), `admin.html` (painel), `pedido.html` (página do pedido), `comum.js` e `pedido.js` (código compartilhado), `topo-pdf.png` (topo do PDF) e `data/produtos.json` (seus produtos).
+Arquivos: `index.html` (catálogo), `admin.html` (painel), `pedido.html` (página do pedido), `calculadora.html` (calculadora de pagamento), `comum.js` e `pedido.js` (código compartilhado), `topo-pdf.png` (topo do PDF) e `data/produtos.json` (seus produtos).
 
 - **`index.html`** — o catálogo que você manda para os clientes. Eles buscam, filtram por categoria, escolhem itens e quantidades e enviam a lista pronta para o seu WhatsApp.
 - **`admin.html`** — o seu painel. Cadastra, edita, apaga, reordena, marca como esgotado/destaque, envia fotos e publica tudo direto no repositório.
@@ -46,6 +46,7 @@ Os produtos ficam em `data/produtos.json` e as fotos em `imagens/`, dentro do pr
 - **Topo do PDF**: usa `topo-pdf.png` (logo + nome da loja). Para trocar, use **Loja › Topo do PDF do pedido**.
 - **Ordem**: os itens aparecem em **A → Z** por padrão; o cliente pode trocar para Z → A, **Mais vendidos**, Valor (menor → maior / maior → menor), GB (menor → maior / maior → menor) ou a ordem da loja.
 - **Mais vendidos**: ao **Publicar**, o painel soma o que foi pedido no histórico e publica só a contagem por produto (sem dados de clientes). O ranking também aparece na aba **Pedidos**.
+- **Calculadora de pagamento** (`calculadora.html`): na aba **Loja › Calculadora de pagamento**, marque "Mostrar a calculadora no site" e coloque a taxa da maquininha do débito e do crédito de 1x a 12x. No site aparece um banner na página inicial; o cliente digita o valor e escolhe Dinheiro, Pix (sem acréscimo), Débito ou Crédito (parcelas num menu). A taxa é repassada de forma que você recebe exatamente o valor da compra.
 - Depois de mexer, clique em **Publicar no site**. O catálogo dos clientes atualiza em cerca de 1 minuto.
 - Valor em R$ vazio aparece como "Preço sob consulta". Itens em GB mostram a soma de GB do que o cliente escolheu.
 - Desligar a chave (ou desmarcar "Disponível") de um produto deixa ele como **Esgotado** (aparece, mas não dá para selecionar).

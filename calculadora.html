@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090f">
+<title>Calculadora de pagamento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+:root{--bg:#07090f;--card:#101624;--txt:#eef2fa;--mut:#8592aa;--azul:#2b8cff;--verm:#0070a8;--sobre-azul:#fff;
+  --f-tit:"Barlow Condensed","Arial Narrow",sans-serif;--f-txt:Barlow,system-ui,sans-serif;
+  --line:color-mix(in srgb,var(--txt) 11%,var(--card));--bg2:color-mix(in srgb,var(--bg) 50%,var(--card));
+  --azul2:color-mix(in srgb,var(--azul) 70%,var(--txt));--ok:#2fd27f}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--txt);font:16px/1.45 var(--f-txt);min-height:100vh;
+  background-image:radial-gradient(900px 420px at 50% -120px,color-mix(in srgb,var(--azul) 22%,transparent),transparent 70%)}
+button,input{font:inherit;color:inherit}
+.topo{position:sticky;top:0;z-index:5;padding:12px 16px;background:linear-gradient(var(--bg) 60%,transparent)}
+.voltar{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#eef2fa;font-weight:700;font-size:15px;
+  padding:9px 16px 9px 12px;border-radius:999px;border:1px solid color-mix(in srgb,#eef2fa 18%,transparent);background:color-mix(in srgb,#eef2fa 6%,transparent)}
+.voltar:hover{border-color:var(--azul)}
+.voltar svg{width:18px;height:18px}
+main{max-width:480px;margin:4px auto 40px;padding:0 16px}
+.cartao{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:22px;padding:22px 20px 18px;box-shadow:0 24px 60px -24px rgba(0,0,0,.55)}
+.cab{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.cab img{height:58px;max-width:200px;object-fit:contain}
+.cab h1{font-family:var(--f-tit);font-size:15px;line-height:1.3;letter-spacing:.5px;text-transform:uppercase}
+.cab p{color:var(--mut);font-size:14px}
+.rot{display:block;font-size:13px;font-weight:700;color:var(--mut);letter-spacing:.6px;text-transform:uppercase;margin:20px 0 8px}
+.valor{display:flex;align-items:baseline;gap:8px;border:2px solid var(--line);border-radius:16px;padding:10px 16px;background:var(--bg2);transition:border-color .15s}
+.valor:focus-within{border-color:var(--azul)}
+.valor span{font-size:22px;font-weight:700;color:var(--mut)}
+.valor input{flex:1;min-width:0;border:0;background:none;outline:0;font-size:40px;font-weight:700;letter-spacing:-.5px}
+.formas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.forma{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg2);cursor:pointer;font-weight:700;font-size:14px;position:relative;transition:border-color .15s,background .15s}
+.forma svg{width:26px;height:26px;color:var(--mut)}
+.forma:hover{border-color:color-mix(in srgb,var(--azul) 50%,var(--line))}
+.forma.on{border-color:var(--azul);background:color-mix(in srgb,var(--azul) 12%,var(--card))}
+.forma.on svg{color:var(--azul)}
+.forma.on::after{content:"✓";position:absolute;top:5px;right:7px;font-size:11px;font-weight:800;color:var(--azul)}
+.resultado{margin-top:18px}
+.sel{position:relative}
+.sel-caixa{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg2);cursor:pointer;text-align:left;transition:border-color .15s}
+.sel-caixa:hover,.sel.aberto .sel-caixa{border-color:var(--azul)}
+.sel-caixa .t{flex:1;min-width:0;line-height:1.25}
+.sel-caixa b{display:block;font-size:18px}
+.sel-caixa small{color:var(--mut);font-size:13px}
+.sel-caixa svg{width:20px;height:20px;color:var(--mut);flex:none;transition:transform .2s}
+.sel.aberto .sel-caixa svg{transform:rotate(180deg);color:var(--azul)}
+.sel-lista{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:10;background:var(--card);border:1.5px solid var(--azul);border-radius:14px;
+  box-shadow:0 18px 40px -12px rgba(0,0,0,.7);max-height:min(62vh,520px);overflow:auto;padding:4px}
+.sel-lista[hidden]{display:none}
+.op{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-radius:10px;background:none;cursor:pointer;text-align:left}
+.op:hover{background:var(--bg2)}
+.op.on{background:var(--azul);color:var(--sobre-azul)}
+.op.on small,.op.on .dir small{color:inherit;opacity:.85}
+.op b{font-size:16px}
+.op b small{font-size:13px;font-weight:600;color:var(--mut)}
+.op .dir{margin-left:auto;text-align:right;line-height:1.2}
+.op .dir span{display:block;font-weight:700;font-size:14px}
+.op .dir small{color:var(--mut);font-size:12px}
+.resumo{margin-top:14px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);padding:6px 16px}
+.resumo div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0}
+.resumo div+div{border-top:1px dashed var(--line)}
+.resumo span{color:var(--mut);font-size:15px}
+.resumo .mais{color:var(--azul2);font-weight:700}
+.resumo .total span{color:var(--txt);font-weight:700}
+.resumo .total b{font-size:28px;letter-spacing:-.3px}
+.selo{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent);border-radius:999px;padding:3px 10px}
+.vazio{text-align:center;color:var(--mut);font-size:14px;padding:18px 8px;border:1.5px dashed var(--line);border-radius:16px}
+.nota{color:var(--mut);font-size:12.5px;text-align:center;margin-top:14px}
+@media (max-width:380px){.formas{grid-template-columns:repeat(2,1fr)}.valor input{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="topo"><a class="voltar" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Voltar ao catálogo</a></div>
+<main>
+  <section class="cartao">
+    <div class="cab">
+      <img id="logo" alt="" hidden>
+      <h1>Calculadora de pagamento</h1>
+      <p>Simule o valor no dinheiro, Pix ou cartão</p>
+    </div>
+
+    <label class="rot" for="valor">Valor da compra</label>
+    <div class="valor"><span>R$</span><input id="valor" inputmode="numeric" autocomplete="off" value="0,00" placeholder="0,00" aria-label="Valor da compra em reais"></div>
+
+    <span class="rot">Como você vai pagar?</span>
+    <div class="formas" id="formas">
+      <button class="forma" data-forma="dinheiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>Dinheiro</button>
+      <button class="forma" data-forma="pix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8l3.9 3.9-3.9 3.9-3.9-3.9zM12 13.4l3.9 3.9-3.9 3.9-3.9-3.9zM6.7 8.1l3.9 3.9-3.9 3.9L2.8 12zM17.3 8.1l3.9 3.9-3.9 3.9-3.9-3.9z"/></svg>Pix</button>
+      <button class="forma" data-forma="debito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><path d="M2.5 9.5h19M6 15h4"/></svg>Débito</button>
+      <button class="forma on" data-forma="credito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><path d="M2.5 9.5h19M6 15h2M10 15h2"/></svg>Crédito</button>
+    </div>
+
+    <div class="resultado" id="resultado"></div>
+    <p class="nota">Simulação. O valor final é confirmado na hora do pagamento.</p>
+  </section>
+</main>
+<script src="comum.js?v=29"></script>
+<script>
+const $ = id => document.getElementById(id);
+const brl = v => v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+const pct = v => v.toLocaleString('pt-BR', {maximumFractionDigits: 2}) + '%';
+let taxas = {debito: 0, credito: Array(12).fill(0)};
+let centavos = 0, forma = '', vezes = 1, aberto = false;
+// repasse da taxa: o cliente paga um total que, descontada a taxa da maquininha, deixa exatamente o valor da compra
+const totalCom = (v, t) => t > 0 ? Math.ceil(v / (1 - t / 100) * 100 - 1e-6) / 100 : v;
+const SETA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+
+function render() {
+  const v = centavos / 100, r = $('resultado');
+  document.querySelectorAll('.forma').forEach(b => b.classList.toggle('on', b.dataset.forma === forma));
+  if (!v) { r.innerHTML = '<p class="vazio">Digite o valor da compra para ver o total.</p>'; return; }
+  if (!forma) { r.innerHTML = '<p class="vazio">Escolha como você vai pagar.</p>'; return; }
+  if (forma === 'dinheiro' || forma === 'pix') {
+    r.innerHTML = `<div class="resumo"><div><span>Forma</span><b>${forma === 'pix' ? 'Pix' : 'Dinheiro'}</b></div>
+      <div class="total"><span>Total a pagar</span><b>${brl(v)}</b></div></div>
+      <p style="text-align:center;margin-top:10px"><span class="selo">✓ Sem acréscimo</span></p>`;
+    return;
+  }
+  if (forma === 'debito') { r.innerHTML = resumo(v, totalCom(v, taxas.debito), 'Total no débito (à vista)'); return; }
+  const tot = totalCom(v, taxas.credito[vezes - 1]);
+  r.innerHTML = `<span class="rot" style="margin-top:0">Parcelas</span>
+    <div class="sel${aberto ? ' aberto' : ''}" id="sel">
+      <button class="sel-caixa" id="sel-caixa" aria-haspopup="listbox" aria-expanded="${aberto}">
+        <span class="t"><b>${linhaParc(vezes, tot)}</b><small>Total ${brl(tot)}${tot > v ? ` · acréscimo de ${pct((tot / v - 1) * 100)}` : ' · sem acréscimo'}</small></span>${SETA}</button>
+      <div class="sel-lista" id="sel-lista" role="listbox"${aberto ? '' : ' hidden'}>${taxas.credito.map((t, i) => {
+        const n = i + 1, tn = totalCom(v, t);
+        return `<button class="op${n === vezes ? ' on' : ''}" data-vezes="${n}" role="option" aria-selected="${n === vezes}">
+          <b>${linhaParc(n, tn)}</b><span class="dir"><span>${brl(tn)}</span><small>${tn > v ? '+' + pct((tn / v - 1) * 100) : 'sem acréscimo'}</small></span></button>`;
+      }).join('')}</div>
+    </div>` + resumo(v, tot, `Total em ${vezes}x`);
+  if (aberto) { const on = r.querySelector('.op.on'); if (on) on.scrollIntoView({block: 'nearest'}); }
+}
+const linhaParc = (n, tot) => `${n}x <small>de</small> ${brl(Math.ceil(tot / n * 100 - 1e-6) / 100)}`;
+function resumo(v, tot, rotulo) {
+  return `<div class="resumo"><div><span>Valor da compra</span><b>${brl(v)}</b></div>
+    <div><span>Acréscimo do cartão${tot > v ? ` (${pct((tot / v - 1) * 100)})` : ''}</span><b class="mais">${tot > v ? '+ ' + brl(tot - v) : 'R$ 0,00'}</b></div>
+    <div class="total"><span>${rotulo}</span><b>${brl(tot)}</b></div></div>`;
+}
+$('valor').addEventListener('input', e => {
+  centavos = Math.min(99999999, +(e.target.value.replace(/\D/g, '') || 0));
+  e.target.value = (centavos / 100).toLocaleString('pt-BR', {minimumFractionDigits: 2});
+  render();
+});
+$('valor').addEventListener('focus', e => setTimeout(() => e.target.setSelectionRange(99, 99)));
+$('formas').onclick = e => { const b = e.target.closest('[data-forma]'); if (b) { forma = b.dataset.forma; aberto = false; render(); } };
+$('resultado').onclick = e => {
+  if (e.target.closest('#sel-caixa')) { aberto = !aberto; render(); return; }
+  const b = e.target.closest('[data-vezes]'); if (b) { vezes = +b.dataset.vezes; aberto = false; render(); }
+};
+// fecha o menu de parcelas ao tocar fora ou apertar Esc
+document.addEventListener('click', e => { if (aberto && !e.target.closest('#sel')) { aberto = false; render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && aberto) { aberto = false; render(); } });
+render();
+// tema e logo da loja
+fetch('data/produtos.json?v=' + Date.now(), {cache: 'no-store'}).then(r => r.json()).then(d => {
+  d = normalizarCatalogo(d); aplicarTema(d.loja.tema);
+  taxas = d.loja.taxas; render();
+  document.title = 'Calculadora de pagamento' + (d.loja.nome ? ' · ' + d.loja.nome : '');
+  const src = d.loja.logoMini || d.loja.logo; if (src) { $('logo').src = src; $('logo').hidden = false; }
+}).catch(() => {});
+</script>
+</body>
+</html>

@@ -44,6 +44,18 @@ header.wrap>.livre{position:absolute;margin:0;z-index:4;max-width:calc(100% - 32
 .slogan{color:var(--mut);margin-top:10px;max-width:560px;font-size:calc(1rem * var(--e-slogan,1))}
 .insta{display:block;width:fit-content;margin-top:10px;color:var(--azul2);text-decoration:none;font-weight:700;font-size:calc(.875rem * var(--e-insta,1))}
 /* filtros e navegação */
+.calc-banner{display:flex;align-items:center;gap:14px;margin:14px auto 4px;max-width:1100px;width:calc(100% - 32px);padding:14px 16px;border-radius:16px;text-decoration:none;color:var(--txt);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--azul) 26%,var(--card)),var(--card) 70%);border:1px solid color-mix(in srgb,var(--azul) 55%,var(--line));
+  box-shadow:0 0 24px -6px color-mix(in srgb,var(--azul) 60%,transparent);transition:transform .15s,box-shadow .15s}
+.calc-banner[hidden]{display:none}
+.calc-banner:hover{transform:translateY(-1px);box-shadow:0 0 30px -4px color-mix(in srgb,var(--azul) 70%,transparent)}
+.calc-banner .ic{width:46px;height:46px;border-radius:12px;background:var(--azul);color:var(--sobre-azul);display:grid;place-items:center;flex:none}
+.calc-banner .ic svg{width:26px;height:26px}
+.calc-banner .tx{min-width:0}
+.calc-banner b{display:block;font-size:17px;line-height:1.15}
+.calc-banner small{color:var(--mut);font-size:13.5px;display:block;margin-top:2px}
+.calc-banner .seta{margin-left:auto;flex:none;font-weight:800;color:var(--azul2);font-size:14px;white-space:nowrap}
+@media (max-width:480px){.calc-banner .seta{display:none}}
 .filtros{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
 .campo-busca{position:relative}
 .campo-busca svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut)}
@@ -319,6 +331,7 @@ body.previa .logo{-webkit-user-drag:none;user-select:none}
   <a class="insta" id="insta" target="_blank" rel="noopener" hidden></a>
 </header></div>
 
+<a class="calc-banner" id="calc-banner" href="calculadora.html" hidden><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 6.5h8M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h4"/></svg></span><span class="tx"><b>Calculadora de parcelas</b><small>Simule no Pix, débito ou crédito em até 12x</small></span><span class="seta">Abrir →</span></a>
 <div class="filtros"><div class="wrap">
   <div class="campo-busca">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -362,8 +375,8 @@ body.previa .logo{-webkit-user-drag:none;user-select:none}
   </div>
 </aside>
 
-<script src="comum.js?v=28"></script>
-<script src="pedido.js?v=28"></script>
+<script src="comum.js?v=29"></script>
+<script src="pedido.js?v=29"></script>
 <script>
 // link de pedido aberto no endereço do catálogo ("…/Catalogo/#3.…"): vai para a página do pedido
 if (/^#[23]\./.test(location.hash)) location.replace('pedido.html' + location.hash);
@@ -377,6 +390,7 @@ const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } ca
 const ehGB = p => p.unidade === 'GB';
 const temValor = p => typeof p.valor === 'number' && isFinite(p.valor);
 const PREVIA = new URLSearchParams(location.search).has('previa');
+if (PREVIA) document.getElementById('calc-banner').addEventListener('click', e => e.preventDefault());   // na prévia do painel não sai da página
 
 let loja = {}, categorias = [], etiquetas = [], produtos = [], caminhoSel = [], termo = '';
 let sel = ler('catalogo-selecao', {});
@@ -499,6 +513,7 @@ function cabecalho() {
   document.title = nome + ' · Catálogo';
   $('logo').hidden = !loja.logo;
   const srcLogo = loja.logoMini || loja.logo;     // versão leve, quando existe
+  $('calc-banner').hidden = !loja.calculadora;
   if (loja.logo) { if ($('logo').getAttribute('src') !== srcLogo) $('logo').src = srcLogo; $('logo').alt = nome; }
   $('marca').hidden = !!(loja.logo && loja.ocultarNome);
   const partes = esc(nome).split(' ');

@@ -192,6 +192,10 @@ function normalizarCatalogo(d) {
   d = d && typeof d === 'object' ? d : {};
   const li = d.loja || {};
   const loja = Object.assign({nome: '', slogan: '', whatsapp: '', instagram: '', rodape: '', logo: '', logoMini: ''}, li);
+  // calculadora de pagamento: taxas da maquininha em % (débito e crédito de 1x a 12x)
+  const tx = li.taxas || {}, pctOk = v => { const n = Number(v); return isFinite(n) && n >= 0 && n < 100 ? n : 0; };
+  loja.calculadora = !!li.calculadora;
+  loja.taxas = {debito: pctOk(tx.debito), credito: Array.from({length: 12}, (_, i) => pctOk((tx.credito || [])[i]))};
   loja.ocultarNome = !!li.ocultarNome;
   loja.tema = mesclarTema(li.tema);
 

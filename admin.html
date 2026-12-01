@@ -87,6 +87,13 @@ output{color:var(--txt);font-weight:700;margin-left:4px}
 .dois{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 @media(max-width:560px){.dois{grid-template-columns:1fr}}
 .dica{font-size:13px;color:var(--mut);margin-top:8px}
+.taxas-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:12px}
+.taxas-grade .campo{margin:0}
+.taxas-grade .campo.deb{grid-column:1/-1;max-width:240px}
+.pct{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px 0 0}
+.pct input{border:0!important;background:none!important;min-width:0;flex:1;text-align:right;padding:9px 6px 9px 10px!important}
+.pct span{color:var(--mut);font-weight:700}
+.pct:focus-within{border-color:var(--azul)}
 .dica ol{padding-left:18px;margin-top:4px}
 .btn{border:0;background:var(--azul);color:#fff;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
 .btn:disabled{opacity:.5;cursor:default}
@@ -473,6 +480,15 @@ dialog form{padding:18px}
           </div>
           <div class="campo"><label for="l-rodape">Rodapé (pagamento, trocas, endereço…)</label><textarea id="l-rodape" data-loja="rodape" rows="3"></textarea></div>
         </div>
+
+        <div class="bloco" id="bloco-taxas">
+          <h2>🧮 Calculadora de pagamento</h2>
+          <label class="check"><input type="checkbox" id="calc-ativa"> Mostrar a calculadora no site (banner na página inicial)</label>
+          <p class="dica">Coloque a <b>taxa que a maquininha cobra</b> em cada opção. A calculadora repassa a taxa para o cliente de forma que você <b>recebe exatamente o valor da compra</b>. Dinheiro e Pix ficam sem acréscimo.</p>
+          <div class="taxas-grade" id="taxas-grade"></div>
+          <p class="dica" id="tx-exemplo"></p>
+          <div class="acoes"><a class="btn sec" id="calc-abrir" href="calculadora.html" target="_blank" rel="noopener">Abrir a calculadora</a></div>
+        </div>
       </div>
 
       <aside class="previa-box" id="previa-box">
@@ -658,8 +674,8 @@ dialog form{padding:18px}
   </form>
 </dialog>
 
-<script src="comum.js?v=28"></script>
-<script src="pedido.js?v=28"></script>
+<script src="comum.js?v=29"></script>
+<script src="pedido.js?v=29"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1030,6 +1046,7 @@ function renderLoja() {
   const l = dados.loja, t = l.tema;
   document.querySelectorAll('[data-loja]').forEach(i => { i.value = l[i.dataset.loja] || ''; });
   $('ocultar-nome').checked = !!l.ocultarNome;
+  renderTaxas();
   $('logo-prev').innerHTML = l.logo ? `<img src="${esc(urlFoto(l.logo))}" alt="Logo">` : 'Sem logo';
   $('logo-rem').hidden = !l.logo;
   $('topo-prev').innerHTML = `<img src="${esc(urlFoto(l.topoPdf || 'topo-pdf.png'))}" alt="Topo do PDF" onerror="this.replaceWith('Sem imagem')">`;
@@ -1163,6 +1180,30 @@ $('paletas').innerHTML = PALETAS.map((p, i) => `<button type="button" class="pal
 
 document.querySelectorAll('[data-loja]').forEach(i => i.addEventListener('input', () => { dados.loja[i.dataset.loja] = i.value; marcarSujo(); }));
 $('ocultar-nome').addEventListener('change', e => { dados.loja.ocultarNome = e.target.checked; marcarSujo(); });
+// ---- calculadora: taxas da maquininha
+const numPct = s => { const n = parseFloat(String(s).replace(/\s|%/g, '').replace(',', '.')); return isFinite(n) && n >= 0 && n < 100 ? Math.round(n * 1000) / 1000 : 0; };
+const fmtPct = n => n ? String(n).replace('.', ',') : '';
+function renderTaxas() {
+  const t = dados.loja.taxas || (dados.loja.taxas = {debito: 0, credito: Array(12).fill(0)});
+  $('calc-ativa').checked = !!dados.loja.calculadora;
+  $('taxas-grade').innerHTML = `<div class="campo deb"><label for="tx-d">Débito (à vista)</label><div class="pct"><input id="tx-d" data-tx="d" inputmode="decimal" placeholder="0,00" value="${fmtPct(t.debito)}"><span>%</span></div></div>` +
+    t.credito.map((v, i) => `<div class="campo"><label for="tx-${i}">Crédito ${i + 1}x</label><div class="pct"><input id="tx-${i}" data-tx="${i}" inputmode="decimal" placeholder="0,00" value="${fmtPct(v)}"><span>%</span></div></div>`).join('');
+  exemploTaxas();
+}
+function exemploTaxas() {
+  const t = dados.loja.taxas, brl = v => v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+  const tot = p => Math.ceil(1000 / (1 - p / 100) * 100 - 1e-6) / 100, n = t.credito.reduce((m, v, i) => v ? i : m, -1);
+  $('tx-exemplo').innerHTML = n < 0 && !t.debito ? 'Nenhuma taxa preenchida ainda (o cartão sai sem acréscimo).' :
+    `Exemplo, venda de R$ 1.000,00: ${t.debito ? `no débito o cliente paga <b>${brl(tot(t.debito))}</b>` : ''}${t.debito && n >= 0 ? '; ' : ''}${n >= 0 ? `em ${n + 1}x paga <b>${brl(tot(t.credito[n]))}</b> (${n + 1}x de ${brl(Math.ceil(tot(t.credito[n]) / (n + 1) * 100 - 1e-6) / 100)})` : ''} — e você recebe R$ 1.000,00.`;
+}
+$('taxas-grade').addEventListener('input', e => {
+  const i = e.target.dataset.tx; if (i == null) return;
+  const v = numPct(e.target.value), t = dados.loja.taxas;
+  if (i === 'd') t.debito = v; else t.credito[+i] = v;
+  marcarSujo(); exemploTaxas();
+});
+$('taxas-grade').addEventListener('change', e => { if (e.target.dataset.tx != null) e.target.value = fmtPct(numPct(e.target.value)); });
+$('calc-ativa').addEventListener('change', e => { dados.loja.calculadora = e.target.checked; marcarSujo(); });
 document.querySelectorAll('[data-tema]').forEach(i => i.addEventListener('input', () => {
   dados.loja.tema[i.dataset.tema] = i.type === 'checkbox' ? i.checked : i.type === 'range' ? Number(i.value) : i.value;
   saidas(); marcarSujo();
