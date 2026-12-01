@@ -94,6 +94,7 @@ output{color:var(--txt);font-weight:700;margin-left:4px}
 .taxas-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:12px}
 .taxas-grade .campo{margin:0}
 .taxas-grade .campo.deb{grid-column:1/-1;max-width:240px}
+#taxas-modo button{white-space:normal;flex:1 1 200px}
 .pct{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px 0 0}
 .pct input{border:0!important;background:none!important;min-width:0;flex:1;text-align:right;padding:9px 6px 9px 10px!important}
 .pct span{color:var(--mut);font-weight:700}
@@ -489,6 +490,12 @@ dialog form{padding:18px}
           <h2>🧮 Calculadora de pagamento</h2>
           <label class="check"><input type="checkbox" id="calc-ativa"> Mostrar a calculadora no site (banner na página inicial)</label>
           <p class="dica">Coloque a <b>taxa que a maquininha cobra</b> em cada opção. A calculadora repassa a taxa para o cliente de forma que você <b>recebe exatamente o valor da compra</b>. Dinheiro e Pix ficam sem acréscimo.</p>
+          <div class="campo" style="margin-top:12px"><span class="rot">Como calcular</span>
+            <div class="seg-larga" id="taxas-modo">
+              <button type="button" data-modo="repasse">Repasse exato (recebo o valor da compra)</button>
+              <button type="button" data-modo="simples">Acréscimo simples (valor + %)</button>
+            </div>
+            <p class="dica" id="taxas-modo-dica"></p></div>
           <div class="taxas-grade" id="taxas-grade"></div>
           <p class="dica" id="tx-exemplo"></p>
           <div class="acoes"><a class="btn sec" id="calc-abrir" href="calculadora.html" target="_blank" rel="noopener">Abrir a calculadora</a></div>
@@ -1190,15 +1197,21 @@ const fmtPct = n => n ? String(n).replace('.', ',') : '';
 function renderTaxas() {
   const t = dados.loja.taxas || (dados.loja.taxas = {debito: 0, credito: Array(12).fill(0)});
   $('calc-ativa').checked = !!dados.loja.calculadora;
+  const md = dados.loja.taxasModo === 'simples' ? 'simples' : 'repasse';
+  document.querySelectorAll('#taxas-modo [data-modo]').forEach(b => b.classList.toggle('on', b.dataset.modo === md));
+  $('taxas-modo-dica').innerHTML = md === 'simples'
+    ? 'Ex.: R$ 100 com 12,5% → cliente paga <b>R$ 112,50</b>. A maquininha desconta a taxa dela, então você recebe <b>menos</b> que R$ 100.'
+    : 'Ex.: R$ 100 com 12,5% → cliente paga <b>R$ 114,29</b>. A maquininha tira 12,5% de R$ 114,29 (R$ 14,29) e você recebe <b>exatamente R$ 100</b>.';
   $('taxas-grade').innerHTML = `<div class="campo deb"><label for="tx-d">Débito (à vista)</label><div class="pct"><input id="tx-d" data-tx="d" inputmode="decimal" placeholder="0,00" value="${fmtPct(t.debito)}"><span>%</span></div></div>` +
     t.credito.map((v, i) => `<div class="campo"><label for="tx-${i}">Crédito ${i + 1}x</label><div class="pct"><input id="tx-${i}" data-tx="${i}" inputmode="decimal" placeholder="0,00" value="${fmtPct(v)}"><span>%</span></div></div>`).join('');
   exemploTaxas();
 }
 function exemploTaxas() {
   const t = dados.loja.taxas, brl = v => v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
-  const tot = p => Math.ceil(1000 / (1 - p / 100) * 100 - 1e-6) / 100, n = t.credito.reduce((m, v, i) => v ? i : m, -1);
+  const simples = dados.loja.taxasModo === 'simples';
+  const tot = p => Math.ceil((simples ? 1000 * (1 + p / 100) : 1000 / (1 - p / 100)) * 100 - 1e-6) / 100, n = t.credito.reduce((m, v, i) => v ? i : m, -1);
   $('tx-exemplo').innerHTML = n < 0 && !t.debito ? 'Nenhuma taxa preenchida ainda (o cartão sai sem acréscimo).' :
-    `Exemplo, venda de R$ 1.000,00: ${t.debito ? `no débito o cliente paga <b>${brl(tot(t.debito))}</b>` : ''}${t.debito && n >= 0 ? '; ' : ''}${n >= 0 ? `em ${n + 1}x paga <b>${brl(tot(t.credito[n]))}</b> (${n + 1}x de ${brl(Math.ceil(tot(t.credito[n]) / (n + 1) * 100 - 1e-6) / 100)})` : ''} — e você recebe R$ 1.000,00.`;
+    `Exemplo, venda de R$ 1.000,00: ${t.debito ? `no débito o cliente paga <b>${brl(tot(t.debito))}</b>` : ''}${t.debito && n >= 0 ? '; ' : ''}${n >= 0 ? `em ${n + 1}x paga <b>${brl(tot(t.credito[n]))}</b> (${n + 1}x de ${brl(Math.ceil(tot(t.credito[n]) / (n + 1) * 100 - 1e-6) / 100)})` : ''}${simples ? '.' : ' — e você recebe R$ 1.000,00.'}`;
 }
 $('taxas-grade').addEventListener('input', e => {
   const i = e.target.dataset.tx; if (i == null) return;
@@ -1208,6 +1221,7 @@ $('taxas-grade').addEventListener('input', e => {
 });
 $('taxas-grade').addEventListener('change', e => { if (e.target.dataset.tx != null) e.target.value = fmtPct(numPct(e.target.value)); });
 $('calc-ativa').addEventListener('change', e => { dados.loja.calculadora = e.target.checked; marcarSujo(); });
+$('taxas-modo').addEventListener('click', e => { const b = e.target.closest('[data-modo]'); if (!b) return; dados.loja.taxasModo = b.dataset.modo; marcarSujo(); renderTaxas(); });
 document.querySelectorAll('[data-tema]').forEach(i => i.addEventListener('input', () => {
   dados.loja.tema[i.dataset.tema] = i.type === 'checkbox' ? i.checked : i.type === 'range' ? Number(i.value) : i.value;
   saidas(); marcarSujo();
