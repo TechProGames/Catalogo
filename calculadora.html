@@ -121,24 +121,25 @@ function render() {
       <p style="text-align:center;margin-top:10px"><span class="selo">✓ Sem acréscimo</span></p>`;
     return;
   }
-  if (forma === 'debito') { r.innerHTML = resumo(v, totalCom(v, taxas.debito), 'Total no débito (à vista)'); return; }
-  const tot = totalCom(v, taxas.credito[vezes - 1]);
+  if (forma === 'debito') { r.innerHTML = resumo(v, totalCom(v, taxas.debito), taxas.debito, 'Total no débito (à vista)'); return; }
+  const tx = taxas.credito[vezes - 1], tot = totalCom(v, tx);
   r.innerHTML = `<span class="rot" style="margin-top:0">Parcelas</span>
     <div class="sel${aberto ? ' aberto' : ''}" id="sel">
       <button class="sel-caixa" id="sel-caixa" aria-haspopup="listbox" aria-expanded="${aberto}">
-        <span class="t"><b>${linhaParc(vezes, tot)}</b><small>Total ${brl(tot)}${tot > v ? ` · acréscimo de ${pct((tot / v - 1) * 100)}` : ' · sem acréscimo'}</small></span>${SETA}</button>
+        <span class="t"><b>${linhaParc(vezes, tot)}</b><small>Total ${brl(tot)}${tx ? ` · taxa de ${pct(tx)}` : ' · sem acréscimo'}</small></span>${SETA}</button>
       <div class="sel-lista" id="sel-lista" role="listbox"${aberto ? '' : ' hidden'}>${taxas.credito.map((t, i) => {
         const n = i + 1, tn = totalCom(v, t);
         return `<button class="op${n === vezes ? ' on' : ''}" data-vezes="${n}" role="option" aria-selected="${n === vezes}">
-          <b>${linhaParc(n, tn)}</b><span class="dir"><span>${brl(tn)}</span><small>${tn > v ? '+' + pct((tn / v - 1) * 100) : 'sem acréscimo'}</small></span></button>`;
+          <b>${linhaParc(n, tn)}</b><span class="dir"><span>${brl(tn)}</span><small>${t ? 'taxa ' + pct(t) : 'sem acréscimo'}</small></span></button>`;
       }).join('')}</div>
-    </div>` + resumo(v, tot, `Total em ${vezes}x`);
+    </div>` + resumo(v, tot, tx, `Total em ${vezes}x`);
   if (aberto) { const on = r.querySelector('.op.on'); if (on) on.scrollIntoView({block: 'nearest'}); }
 }
 const linhaParc = (n, tot) => `${n}x <small>de</small> ${brl(Math.ceil(tot / n * 100 - 1e-6) / 100)}`;
-function resumo(v, tot, rotulo) {
+// mostra a taxa da maquininha (a mesma que foi colocada no painel)
+function resumo(v, tot, tx, rotulo) {
   return `<div class="resumo"><div><span>Valor da compra</span><b>${brl(v)}</b></div>
-    <div><span>Acréscimo do cartão${tot > v ? ` (${pct((tot / v - 1) * 100)})` : ''}</span><b class="mais">${tot > v ? '+ ' + brl(tot - v) : 'R$ 0,00'}</b></div>
+    <div><span>Taxa do cartão${tx ? ` (${pct(tx)})` : ''}</span><b class="mais">${tot > v ? '+ ' + brl(tot - v) : 'R$ 0,00'}</b></div>
     <div class="total"><span>${rotulo}</span><b>${brl(tot)}</b></div></div>`;
 }
 $('valor').addEventListener('input', e => {
