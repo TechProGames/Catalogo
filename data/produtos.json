@@ -234,7 +234,8 @@
         12.5
       ]
     },
-    "taxasModo": "repasse"
+    "taxasModo": "repasse",
+    "taxasMostrar": false
   },
   "categorias": [
     {
