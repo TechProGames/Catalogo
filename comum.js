@@ -195,6 +195,7 @@ function normalizarCatalogo(d) {
   // calculadora de pagamento: taxas da maquininha em % (débito e crédito de 1x a 12x)
   const tx = li.taxas || {}, pctOk = v => { const n = Number(v); return isFinite(n) && n >= 0 && n < 100 ? n : 0; };
   loja.calculadora = !!li.calculadora;
+  loja.taxasMostrar = li.taxasMostrar !== false;   // mostrar a % da taxa para o cliente
   loja.taxasModo = li.taxasModo === 'simples' ? 'simples' : 'repasse';   // repasse = você recebe o valor exato; simples = valor + %
   loja.taxas = {debito: pctOk(tx.debito), credito: Array.from({length: 12}, (_, i) => pctOk((tx.credito || [])[i]))};
   loja.ocultarNome = !!li.ocultarNome;

@@ -489,6 +489,7 @@ dialog form{padding:18px}
         <div class="bloco" id="bloco-taxas">
           <h2>🧮 Calculadora de pagamento</h2>
           <label class="check"><input type="checkbox" id="calc-ativa"> Mostrar a calculadora no site (banner na página inicial)</label>
+          <label class="check"><input type="checkbox" id="calc-pct"> Mostrar a porcentagem da taxa para o cliente (desmarcado: aparecem só os valores em R$)</label>
           <p class="dica">Coloque a <b>taxa que a maquininha cobra</b> em cada opção. A calculadora repassa a taxa para o cliente de forma que você <b>recebe exatamente o valor da compra</b>. Dinheiro e Pix ficam sem acréscimo.</p>
           <div class="campo" style="margin-top:12px"><span class="rot">Como calcular</span>
             <div class="seg-larga" id="taxas-modo">
@@ -1197,6 +1198,7 @@ const fmtPct = n => n ? String(n).replace('.', ',') : '';
 function renderTaxas() {
   const t = dados.loja.taxas || (dados.loja.taxas = {debito: 0, credito: Array(12).fill(0)});
   $('calc-ativa').checked = !!dados.loja.calculadora;
+  $('calc-pct').checked = dados.loja.taxasMostrar !== false;
   const md = dados.loja.taxasModo === 'simples' ? 'simples' : 'repasse';
   document.querySelectorAll('#taxas-modo [data-modo]').forEach(b => b.classList.toggle('on', b.dataset.modo === md));
   $('taxas-modo-dica').innerHTML = md === 'simples'
@@ -1221,6 +1223,7 @@ $('taxas-grade').addEventListener('input', e => {
 });
 $('taxas-grade').addEventListener('change', e => { if (e.target.dataset.tx != null) e.target.value = fmtPct(numPct(e.target.value)); });
 $('calc-ativa').addEventListener('change', e => { dados.loja.calculadora = e.target.checked; marcarSujo(); });
+$('calc-pct').addEventListener('change', e => { dados.loja.taxasMostrar = e.target.checked; marcarSujo(); });
 $('taxas-modo').addEventListener('click', e => { const b = e.target.closest('[data-modo]'); if (!b) return; dados.loja.taxasModo = b.dataset.modo; marcarSujo(); renderTaxas(); });
 document.querySelectorAll('[data-tema]').forEach(i => i.addEventListener('input', () => {
   dados.loja.tema[i.dataset.tema] = i.type === 'checkbox' ? i.checked : i.type === 'range' ? Number(i.value) : i.value;

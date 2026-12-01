@@ -121,7 +121,7 @@ main{max-width:480px;margin:4px auto 40px;padding:0 16px}
 const $ = id => document.getElementById(id);
 const brl = v => v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
 const pct = v => v.toLocaleString('pt-BR', {maximumFractionDigits: 2}) + '%';
-let taxas = {debito: 0, credito: Array(12).fill(0)}, modo = 'repasse';
+let taxas = {debito: 0, credito: Array(12).fill(0)}, modo = 'repasse', verPct = true;
 let centavos = 0, forma = '', vezes = 1, aberto = false;
 // repasse da taxa: o cliente paga um total que, descontada a taxa da maquininha, deixa exatamente o valor da compra
 // (ou, no modo "simples", valor + % da taxa)
@@ -144,11 +144,11 @@ function render() {
   r.innerHTML = `<span class="rot" style="margin-top:0">Parcelas</span>
     <div class="sel${aberto ? ' aberto' : ''}" id="sel">
       <button class="sel-caixa" id="sel-caixa" aria-haspopup="listbox" aria-expanded="${aberto}">
-        <span class="t"><b>${linhaParc(vezes, tot)}</b><small>Total ${brl(tot)}${tx ? ` · taxa de ${pct(tx)}` : ' · sem acréscimo'}</small></span>${SETA}</button>
+        <span class="t"><b>${linhaParc(vezes, tot)}</b><small>Total ${brl(tot)}${!tx ? ' · sem acréscimo' : verPct ? ` · taxa de ${pct(tx)}` : ''}</small></span>${SETA}</button>
       <div class="sel-lista" id="sel-lista" role="listbox"${aberto ? '' : ' hidden'}>${taxas.credito.map((t, i) => {
         const n = i + 1, tn = totalCom(v, t);
         return `<button class="op${n === vezes ? ' on' : ''}" data-vezes="${n}" role="option" aria-selected="${n === vezes}">
-          <b>${linhaParc(n, tn)}</b><span class="dir"><span>${brl(tn)}</span><small>${t ? 'taxa ' + pct(t) : 'sem acréscimo'}</small></span></button>`;
+          <b>${linhaParc(n, tn)}</b><span class="dir"><span>${brl(tn)}</span><small>${!t ? 'sem acréscimo' : verPct ? 'taxa ' + pct(t) : ''}</small></span></button>`;
       }).join('')}</div>
     </div>` + resumo(v, tot, tx, `Total em ${vezes}x`);
   // ao abrir, a página desce sozinha para a lista inteira ficar à vista
@@ -161,7 +161,7 @@ const linhaParc = (n, tot) => `${n}x <small>de</small> ${brl(Math.ceil(tot / n *
 // mostra a taxa da maquininha (a mesma que foi colocada no painel)
 function resumo(v, tot, tx, rotulo) {
   return `<div class="resumo"><div><span>Valor da compra</span><b>${brl(v)}</b></div>
-    <div><span>Taxa do cartão${tx ? ` (${pct(tx)}${modo === 'repasse' && tot > v ? ` de ${brl(tot)}` : ''})` : ''}</span><b class="mais">${tot > v ? '+ ' + brl(tot - v) : 'R$ 0,00'}</b></div>
+    <div><span>${verPct ? `Taxa do cartão${tx ? ` (${pct(tx)}${modo === 'repasse' && tot > v ? ` de ${brl(tot)}` : ''})` : ''}` : 'Acréscimo do cartão'}</span><b class="mais">${tot > v ? '+ ' + brl(tot - v) : 'R$ 0,00'}</b></div>
     <div class="total"><span>${rotulo}</span><b>${brl(tot)}</b></div></div>`;
 }
 $('valor').addEventListener('input', e => {
@@ -182,7 +182,7 @@ render();
 // tema e logo da loja
 fetch('data/produtos.json?v=' + Date.now(), {cache: 'no-store'}).then(r => r.json()).then(d => {
   d = normalizarCatalogo(d); aplicarTema(d.loja.tema);
-  taxas = d.loja.taxas; modo = d.loja.taxasModo; render();
+  taxas = d.loja.taxas; modo = d.loja.taxasModo; verPct = d.loja.taxasMostrar; render();
   document.title = 'Calculadora de pagamento' + (d.loja.nome ? ' · ' + d.loja.nome : '');
   const src = d.loja.logoMini || d.loja.logo; if (src) { $('logo').src = src; $('logo').hidden = false; }
 }).catch(() => {});
