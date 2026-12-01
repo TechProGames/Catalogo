@@ -85,6 +85,11 @@ main{max-width:480px;margin:4px auto 40px;padding:0 16px}
 .resumo .mais{color:var(--azul2);font-weight:700}
 .resumo .total span{color:var(--txt);font-weight:700}
 .resumo .total b{font-size:28px;letter-spacing:-.3px}
+.resumo .parcela b{font-size:20px}
+.resumo b{white-space:nowrap}
+.resumo .selo{color:var(--ok);font-size:14px;padding:5px 12px}
+.resumo .por-mes{flex-direction:column;align-items:flex-start!important;gap:4px!important;border-top:0!important;padding-top:0!important}
+.resumo .por-mes small{color:var(--mut);font-size:12.5px}
 .selo{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent);border-radius:999px;padding:3px 10px}
 .vazio{text-align:center;color:var(--mut);font-size:14px;padding:18px 8px;border:1.5px dashed var(--line);border-radius:16px}
 .nota{color:var(--mut);font-size:12.5px;text-align:center;margin-top:14px}
@@ -150,7 +155,7 @@ function render() {
         return `<button class="op${n === vezes ? ' on' : ''}" data-vezes="${n}" role="option" aria-selected="${n === vezes}">
           <b>${linhaParc(n, tn)}</b><span class="dir"><span>${brl(tn)}</span><small>${!t ? 'sem acréscimo' : verPct ? 'taxa ' + pct(t) : ''}</small></span></button>`;
       }).join('')}</div>
-    </div>` + resumo(v, tot, tx, `Total em ${vezes}x`);
+    </div>` + resumo(v, tot, tx, `Total em ${vezes}x`, vezes);
   // ao abrir, a página desce sozinha para a lista inteira ficar à vista
   if (aberto) {
     const cx = $('sel-caixa').getBoundingClientRect(), li = $('sel-lista').getBoundingClientRect(), topo = 70;
@@ -159,9 +164,13 @@ function render() {
 }
 const linhaParc = (n, tot) => `${n}x <small>de</small> ${brl(Math.ceil(tot / n * 100 - 1e-6) / 100)}`;
 // mostra a taxa da maquininha (a mesma que foi colocada no painel)
-function resumo(v, tot, tx, rotulo) {
+// n = número de parcelas (crédito): mostra o valor de cada parcela e o acréscimo diluído por mês
+function resumo(v, tot, tx, rotulo, n = 0) {
+  const acr = tot - v, parcela = n ? Math.ceil(tot / n * 100 - 1e-6) / 100 : 0, porMes = n > 1 ? Math.floor(acr / n * 100 + 1e-6) / 100 : 0;
   return `<div class="resumo"><div><span>Valor da compra</span><b>${brl(v)}</b></div>
-    <div><span>${verPct ? `Taxa do cartão${tx ? ` (${pct(tx)}${modo === 'repasse' && tot > v ? ` de ${brl(tot)}` : ''})` : ''}` : 'Acréscimo do cartão'}</span><b class="mais">${tot > v ? '+ ' + brl(tot - v) : 'R$ 0,00'}</b></div>
+    <div><span>${verPct ? `Taxa do cartão${tx ? ` (${pct(tx)}${modo === 'repasse' && tot > v ? ` de ${brl(tot)}` : ''})` : ''}` : 'Acréscimo do cartão'}</span><b class="mais">${acr > 0 ? '+ ' + brl(acr) : 'R$ 0,00'}</b></div>
+    ${n ? `<div class="parcela"><span>Parcelas</span><b>${n}x de ${brl(parcela)}</b></div>` : ''}
+    ${porMes > 0 ? `<div class="por-mes"><span class="selo">Só ${brl(porMes)} a mais por mês</span><small>o acréscimo de ${brl(acr)} dividido em ${n} parcelas</small></div>` : ''}
     <div class="total"><span>${rotulo}</span><b>${brl(tot)}</b></div></div>`;
 }
 $('valor').addEventListener('input', e => {
