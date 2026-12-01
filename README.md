@@ -56,7 +56,7 @@ Os produtos ficam em `data/produtos.json` e as fotos em `imagens/`, dentro do pr
 
 ## Prévia do link e ícone
 
-- Ao mandar o link no WhatsApp/Instagram aparece a imagem `previa-link.jpg` (catálogo) ou `previa-calculadora.jpg` (calculadora), com título e descrição definidos no topo do `index.html` e do `calculadora.html`.
+- Ao mandar o link no WhatsApp/Instagram aparece a imagem `previa-link-v2.jpg` (catálogo) ou `previa-calculadora-v2.jpg` (calculadora), com título e descrição definidos no topo do `index.html` e do `calculadora.html`.
 - O ícone da aba e da tela inicial do celular vem de `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`, `icone-192.png` e `icone-512.png`.
 - Se trocar a logo, essas imagens não mudam sozinhas: é preciso gerar novas.
 
