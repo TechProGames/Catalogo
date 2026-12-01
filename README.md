@@ -54,6 +54,12 @@ Os produtos ficam em `data/produtos.json` e as fotos em `imagens/`, dentro do pr
 - As fotos são reduzidas automaticamente (máx. 1000 px) antes de subir.
 - Mande para os clientes só o link do catálogo (sem `admin.html`).
 
+## Prévia do link e ícone
+
+- Ao mandar o link no WhatsApp/Instagram aparece a imagem `previa-link.jpg` (catálogo) ou `previa-calculadora.jpg` (calculadora), com título e descrição definidos no topo do `index.html` e do `calculadora.html`.
+- O ícone da aba e da tela inicial do celular vem de `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`, `icone-192.png` e `icone-512.png`.
+- Se trocar a logo, essas imagens não mudam sozinhas: é preciso gerar novas.
+
 ## Segurança
 
 - O token fica salvo **apenas no navegador** onde você colou. Não compartilhe.
