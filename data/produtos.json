@@ -215,6 +215,24 @@
       },
       "escTituloCel": null,
       "escTextoCel": null
+    },
+    "calculadora": true,
+    "taxas": {
+      "debito": 1.5,
+      "credito": [
+        3.2,
+        5.4,
+        6.2,
+        6.9,
+        7.6,
+        8.3,
+        9,
+        9.7,
+        10.4,
+        11.1,
+        11.8,
+        12.5
+      ]
     }
   },
   "categorias": [
@@ -6781,7 +6799,7 @@
       "servicos": [],
       "servicosRotulo": "",
       "cod": "12",
-      "vendidos": 2,
+      "vendidos": 3,
       "outras": [],
       "formato": "4/5",
       "proporcao": "",
@@ -11176,7 +11194,7 @@
       "servicos": [],
       "servicosRotulo": "",
       "cod": "56",
-      "vendidos": 1,
+      "vendidos": 2,
       "outras": [],
       "formato": "auto",
       "proporcao": "796/1123",
@@ -11294,7 +11312,7 @@
       "servicos": [],
       "servicosRotulo": "",
       "cod": "5a",
-      "vendidos": 1,
+      "vendidos": 2,
       "outras": [],
       "formato": "auto",
       "proporcao": "852/1200",
@@ -11500,7 +11518,7 @@
       "servicos": [],
       "servicosRotulo": "",
       "cod": "5h",
-      "vendidos": 1,
+      "vendidos": 2,
       "outras": [],
       "formato": "auto",
       "proporcao": "948/1171",
@@ -11530,7 +11548,7 @@
       "servicos": [],
       "servicosRotulo": "",
       "cod": "5i",
-      "vendidos": 1,
+      "vendidos": 2,
       "outras": [],
       "formato": "auto",
       "proporcao": "969/1200",
@@ -11619,7 +11637,7 @@
       "servicos": [],
       "servicosRotulo": "",
       "cod": "5l",
-      "vendidos": 1,
+      "vendidos": 2,
       "outras": [],
       "formato": "auto",
       "proporcao": "239/300",
@@ -11649,7 +11667,7 @@
       "servicos": [],
       "servicosRotulo": "",
       "cod": "5m",
-      "vendidos": 2,
+      "vendidos": 3,
       "outras": [],
       "formato": "auto",
       "proporcao": "955/1200",
@@ -11709,6 +11727,7 @@
       "servicos": [],
       "servicosRotulo": "",
       "cod": "5o",
+      "vendidos": 1,
       "outras": [],
       "formato": "auto",
       "proporcao": "800/998",
@@ -11767,7 +11786,7 @@
       "servicos": [],
       "servicosRotulo": "",
       "cod": "5q",
-      "vendidos": 1,
+      "vendidos": 2,
       "outras": [],
       "formato": "auto",
       "proporcao": "920/1148",
@@ -11797,6 +11816,7 @@
       "servicos": [],
       "servicosRotulo": "",
       "cod": "5r",
+      "vendidos": 1,
       "outras": [],
       "formato": "auto",
       "proporcao": "800/1000",
@@ -11855,7 +11875,7 @@
       "servicos": [],
       "servicosRotulo": "",
       "cod": "5t",
-      "vendidos": 1,
+      "vendidos": 2,
       "outras": [],
       "formato": "auto",
       "proporcao": "580/739",
@@ -11914,6 +11934,7 @@
       "servicos": [],
       "servicosRotulo": "",
       "cod": "5v",
+      "vendidos": 1,
       "outras": [],
       "formato": "auto",
       "proporcao": "800/1002",
@@ -12012,13 +12033,11 @@
     },
     {
       "id": "ps4slim",
-      "cod": "5z",
-      "vendidos": 1,
       "nome": "PS4 Slim DESBLOQUEADO",
+      "descricao": "Console revisado. Com os melhores jogos já instalados — você escolhe quais. Acompanha todos os cabos e controle.",
       "categoria": "mvpp04ewy3z3",
       "unidade": "R$",
       "valor": 1700,
-      "descricao": "Console revisado. Com os melhores jogos já instalados — você escolhe quais. Acompanha todos os cabos e controle.",
       "imagens": [
         "imagens/ps4-slim-desbloqueado-mvrgps4dj6ge.jpg",
         "imagens/ps4-slim-desbloqueado-mvrgptix9eva.jpg",
@@ -12042,9 +12061,14 @@
       "tipos": [
         "Console"
       ],
-      "tipo": "Console",
       "servicos": [],
       "servicosRotulo": "",
+      "cod": "5z",
+      "vendidos": 1,
+      "outras": [],
+      "formato": "4/5",
+      "proporcao": "",
+      "ajuste": "contain",
       "armazenamentos": [
         {
           "id": "mvpywib957z6",
@@ -12059,10 +12083,7 @@
           "valor": 2000
         }
       ],
-      "outras": [],
-      "formato": "4/5",
-      "ajuste": "contain",
-      "proporcao": ""
+      "tipo": "Console"
     }
   ]
 }
